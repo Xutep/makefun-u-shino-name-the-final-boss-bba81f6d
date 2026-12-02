@@ -24,6 +24,15 @@ def main() -> None:
     os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
     with open(OUTPUT_PATH, "w", encoding="utf-8", newline="") as f:
         f.write(BOSS_NAME)
+    # Verify the write: read the file back and fail loudly if the bytes
+    # on disk are not exactly the boss name (no trailing newline, no
+    # encoding surprise), instead of silently leaving a bad entry behind.
+    with open(OUTPUT_PATH, "r", encoding="utf-8", newline="") as f:
+        written = f.read()
+    if written != BOSS_NAME:
+        raise RuntimeError(
+            f"entry mismatch: wrote {written!r}, expected {BOSS_NAME!r}"
+        )
 
 
 if __name__ == "__main__":
